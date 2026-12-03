@@ -27,14 +27,24 @@ Server: one Vercel function runs a tool-using agent that explains the findings.
 - Other squat styles are still judged against the low-bar standard in the reference.
 
 ## Time
-Session 1, 3 December 2026: 16:11 to 16:54 IST (42 min), paused for a break. Reading the assignment, planning, and model and hosting research were
-done before that. **Actual total: ____ hours** (fill in at submission).
+All on 3 December 2026 (IST), by wall clock:
+
+| Session | Time | Minutes | Work |
+|---|---|---|---|
+| 1 | 16:11 - 16:54 | 42 | Build, deploy, first verification |
+| 2 | 17:09 - 17:56 | 47 | Second video, tracking fixes |
+| 3 | 18:03 - 18:13 | 10 | Demo preparation |
+| **Total** | | **99 (about 1 h 40 min)** | |
+
+Not included: reading the assignment, planning, model and hosting research, and collecting test videos, all before
+or between sessions. Review and rehearsal after 18:13 are also not included.
 
 ## Costs
 - **Per video:** pose and bar tracking run on the user's device. The explanation used about 5,300-8,500 input and
   750-1,100 output tokens. It ran on an NVIDIA developer key with no charge observed; production pricing was not checked.
 - **Hosting:** Vercel free plan. Its terms limit it to non-commercial use, so a commercial product needs a paid plan.
-- **Build:** AI coding assistant cost: ____ (fill in from your account).
+- **Build:** hosting and model calls incurred no observed charge. The AI coding assistant (Claude Code) cost was not
+  measured per project.
 
 ## Known limitations
 - Tested on one clean side view, one angled clip and one front view. Behaviour on other videos is unknown.
