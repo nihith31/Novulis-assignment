@@ -1,0 +1,133 @@
+# Squat standards extracted from the reference supplied with the assignment.
+# "page" = reference page 1-35 (combined assignment PDF page = reference page + 3).
+# "quote" is text from the reference. Everything under "limits" is OUR engineering assumption
+# unless limits_basis says "document": the reference gives no numeric tolerances.
+#
+# Verdict logic: value inside `meets` -> meets; outside `fails` -> does not meet;
+# anything between -> cannot assess. min/max are inclusive and optional.
+version: 1
+style: Low-bar back squat (reference pages 2, 13-14). Other styles are still judged against it.
+
+criteria:
+  - id: depth
+    title: Depth below parallel
+    page: 15
+    section: Squat Depth - Safety and Importance (also Figure 2-1, page 2)
+    quote: "Correctly is deep, with hips dropping below level with the top of the patellas"
+    view: partly
+    metric: femur_angle_deg
+    unit: "deg"
+    measures: Thigh angle at the bottom. Positive means the hip joint is below the knee joint.
+    limits: { meets: { min: 0 }, fails: { min: -10 } }
+    close_margin: 5   # results this near the pass line are flagged as close calls
+    limits_basis: engineering_assumption
+    caveat: The camera model sees joint centres, not the hip crease or the top of the kneecap, so this is an estimate.
+    feedback_meets: Depth reached. Keep your knees shoved out and keep committing to full depth.
+    feedback_fails: Go deeper. Hips must drop below the top of the kneecaps. Check eye gaze down, knees shoved out, stance width and toe angle.
+
+  - id: bar_over_midfoot
+    title: Bar stays over the middle of the foot
+    page: 11
+    section: Loaded Human Movement
+    quote: "Keeping the 315-pound bar directly over the midfoot through the complete range of motion (ROM) constitutes the most efficient way"
+    view: yes
+    metric: bar_midfoot_max_offset
+    unit: "x foot length"
+    measures: Largest horizontal distance between plate centre and midfoot during the rep.
+    limits: { meets: { max: 0.2 }, fails: { max: 0.45 } }
+    limits_basis: engineering_assumption
+    caveat: Camera angle shifts the plate relative to the feet. The reference says lighter bars may sit forward of midfoot (page 8).
+    feedback_meets: The bar stayed close to your balance point.
+    feedback_fails: Keep the bar vertically over the middle of your foot for the whole rep. Sit back, and keep your weight over the whole foot.
+
+  - id: vertical_bar_path
+    title: Vertical bar path
+    page: 6
+    section: Loaded Human Movement
+    quote: "a straight vertical line is also the most efficient bar path for a barbell moving through space"
+    view: yes
+    metric: bar_horizontal_range
+    unit: "x foot length"
+    measures: Total forward-back travel of the plate centre during the rep.
+    limits: { meets: { max: 0.25 }, fails: { max: 0.5 } }
+    limits_basis: engineering_assumption
+    caveat: A moving or tilted camera adds apparent horizontal travel.
+    feedback_meets: Your bar path was close to vertical.
+    feedback_fails: Aim for a straight up-and-down bar path. Horizontal travel is wasted effort.
+
+  - id: back_angle
+    title: Back angle at the bottom
+    page: 22
+    section: Generating hip drive
+    quote: "your back is inclined at about a 45-degree angle, not at all vertical"
+    view: partly
+    metric: back_angle_deg
+    unit: "deg from floor"
+    measures: Angle of the hip-to-shoulder line to the floor at the bottom.
+    limits: { meets: { min: 35, max: 55 }, fails: { min: 25, max: 65 } }
+    limits_basis: engineering_assumption
+    caveat: The reference says "about 45" for the bottom position; the right angle depends on bar position. The shoulder is often hidden by the plate.
+    feedback_meets: Your back angle was near the reference position.
+    feedback_fails: Aim for a back angle of about 45 degrees. If too upright, sit back and lean forward. If too flat, keep your chest up.
+
+  - id: knees_forward
+    title: Knees just ahead of toes at the bottom
+    page: 22
+    section: Generating hip drive
+    quote: "your knees are just a little in front of your toes"
+    view: yes
+    metric: knee_past_toe
+    unit: "x foot length"
+    measures: How far the knee is ahead of the toe tip at the bottom (negative = behind).
+    limits: { meets: { min: -0.05, max: 0.35 }, fails: { min: -0.25, max: 0.6 } }
+    limits_basis: engineering_assumption
+    caveat: Joint centre and shoe tip are estimates, and "a little" is not defined in the reference.
+    feedback_meets: Knee position matched the reference.
+    feedback_fails: Set your knees just a little in front of your toes at the bottom, with hips back.
+
+  - id: hip_drive
+    title: Hips drive up first, chest does not lead
+    page: 35
+    section: The Important Things You're Going to Do Wrong (also pages 22-23)
+    quote: "You will lift your chest instead of driving your hips up."
+    view: partly
+    metric: early_back_angle_change_deg
+    unit: "deg"
+    measures: How much the back became more upright in the first third of the ascent.
+    limits: { meets: { max: 5 }, fails: { max: 15 } }
+    limits_basis: engineering_assumption
+    caveat: Muscle effort cannot be seen. This only checks whether the torso rose faster than the hips.
+    feedback_meets: Your hips led the way out of the bottom.
+    feedback_fails: Drive your hips straight up out of the bottom, not forward. Do not lift the chest first.
+
+  - id: feet_flat
+    title: Heels stay on the floor
+    page: 22
+    section: Generating hip drive
+    quote: "Your feet are flat on the floor"
+    view: partly
+    metric: heel_rise
+    unit: "x foot length"
+    measures: Highest heel movement upward during the rep.
+    limits: { meets: { max: 0.12 }, fails: { max: 0.25 } }
+    limits_basis: engineering_assumption
+    caveat: Small heel lifts are below what this tracking can detect.
+    feedback_meets: No heel lift was detected.
+    feedback_fails: Keep your feet flat, with weight balanced over the middle of your feet.
+
+  - { id: eye_gaze, title: "Eyes down, 4-5 feet ahead", page: 26, section: Generating hip drive, view: no,
+      quote: "fix your eyes on a position on the floor 4 or 5 feet in front of you", reason: "Gaze cannot be measured, and the plate often hides the head." }
+  - { id: stance, title: "Heels shoulder width, toes out about 30 degrees", page: 19, section: Generating hip drive, view: no,
+      quote: "heels about shoulder width apart and the toes pointed out at about 30 degrees", reason: "Needs a front or top view." }
+  - { id: knees_out, title: "Knees shoved out in line with feet", page: 22, section: Generating hip drive, view: no,
+      quote: "your knees are shoved out to where they are in a parallel line with your feet", reason: "Needs a front view." }
+  - { id: bar_position, title: "Bar just below the spine of the scapula", page: 29, section: Adding the bar, view: no,
+      quote: "just immediately under the bone you feel at the top of the shoulder blades", reason: "Shoulder anatomy is hidden by clothing and plates." }
+  - { id: grip, title: "Thumbs on top, straight wrists", page: 28, section: Adding the bar, view: no,
+      quote: "The thumbs should be placed on top of the bar", reason: "Hands are too small or hidden in a side view." }
+  - { id: spine, title: "Back held tight in extension", page: 32, section: Adding the bar, view: no,
+      quote: "the back is held tight in lumbar and thoracic extension", reason: "No spine points are tracked, so back rounding cannot be judged." }
+  - { id: breath, title: "Breath held during the rep", page: 32, section: Adding the bar, view: no,
+      quote: "take a big breath and hold it", reason: "Breathing is not visible." }
+  - { id: racking, title: "Step back out; walk forward to rack", page: 30, section: Adding the bar (also page 33), view: no,
+      quote: "ALWAYS STEP BACK OUT OF THE RACK.", reason: "Unracking and racking are not analysed by this version." }
