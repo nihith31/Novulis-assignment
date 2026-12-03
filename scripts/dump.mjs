@@ -22,5 +22,5 @@ try {
 } finally {
   await browser.close();
   await server.close();
-  rmSync('public/_dump.mp4');
+  rmSync('public/_dump.mp4', { force: true });
 }
