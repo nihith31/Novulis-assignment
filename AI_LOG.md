@@ -27,3 +27,8 @@ A second video (angled camera, rack in front, blue plate) exposed three faults t
 Fixes: automatic crop plus an upright check; discard bar tracks with weak rims or that do not move with the
 shoulders; running median on peak values; no angle or distance verdicts from an angled camera.
 Caught by looking at the overlay, not at the pass/fail output, which looked plausible.
+
+## Judgement call: not tuning to the test clip
+The colour-based tracker followed the blue plate but scored 0.56, under the 0.7 limit. Lowering the limit until the
+clip passed would have let weak tracks produce verdicts. Instead a middle tier draws the path as estimated and issues
+no bar verdicts.

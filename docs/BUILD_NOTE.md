@@ -8,7 +8,7 @@ Server: one Vercel function runs a tool-using agent that explains the findings.
 
 ## Model and tool choices
 - **MediaPipe Pose Landmarker (heavy):** runs on-device and has heel and toe points, needed to estimate midfoot.
-- **Plate tracker (own code):** circle search on the plate rim. No training data; depends on a visible round plate.
+- **Plate tracker (own code):** circle search for a uniformly coloured disc with a distinct rim. No training data; depends on a visible round plate.
 - **NVIDIA NIM, Nemotron 3 Ultra:** answered a tool call in 2.4 s. Mistral Large 4 was tried first and timed out at 90 s.
 - **TypeScript, Vite, Vitest, Vercel.** Claude Code was used to write and test the code.
 
@@ -38,7 +38,7 @@ done before that. **Actual total: ____ hours** (fill in at submission).
 
 ## Known limitations
 - Tested on one clean side view, one angled clip and one front view. Behaviour on other videos is unknown.
-- Plate tracking failed on a blue plate seen at an angle; bar checks are then "cannot assess".
+- A coloured plate at an angle tracks only weakly: the path is shown as an estimate and bar checks are "cannot assess".
 - On angled views, only depth is judged.
 - Depth uses joint centres, not the hip crease and top of kneecap.
 - The shoulder is often hidden by the plate, so back angle and hip drive frequently cannot be assessed.

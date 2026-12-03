@@ -20,7 +20,7 @@ Deploy: import the repository in Vercel and add both variables.
 
 ## How it works
 1. `src/pose.ts`, `src/pipeline.ts`: MediaPipe pose (30 samples per second) in the browser.
-2. `src/bar.ts`: finds the near plate as a circle and follows it.
+2. `src/bar.ts`: finds the near plate as a circle of one colour and follows it.
 3. `src/analysis.ts`: quality gate, reps, bottoms, measurements, hidden-point marking.
 4. `src/rules.ts` + `skill/criteria.yaml`: meets / does not meet / cannot assess.
 5. `api/feedback.ts` + `skill/SKILL.md`: tool-using agent explains the results. Its output is rejected if it names an
@@ -34,7 +34,7 @@ Limits marked `engineering_assumption` are this app's tolerances: the reference 
 
 ## Known limitations
 - Tested on a clean side view (2 reps), an angled clip and a front view. Accuracy on other videos is unknown.
-- Plate tracking can fail (seen with a blue plate at an angle); bar checks then read "cannot assess".
+- Plate tracking can be weak (seen with a blue plate at an angle): the path is dashed and bar checks read "cannot assess".
 - Depth uses joint centres, not the hip crease or top of kneecap.
 - The bar tracker expects a visible round plate on the camera side.
 - One person; fixed camera.

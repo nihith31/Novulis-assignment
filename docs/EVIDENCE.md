@@ -18,7 +18,7 @@ Totals: 6 meets, 0 does not meet, 8 cannot assess. About 70 s to results.
 - **Landmarks:** hips, knees, ankles and feet inspected by eye on 8 sampled frames. Not every frame was checked.
 - **Hidden points:** the shoulder is behind the plate near the bottom and is drawn dashed as estimated.
 - **Bar:** plate outline found in all 236 sampled frames; circle position inspected on 8 of them (image below,
-  taken before the hidden-point change, which does not affect the bar).
+  taken with the earlier greyscale tracker; the current tracker gives the same results on this clip).
 - **Depth:** both bottom frames inspected. The hip crease appears slightly below the top of the knee in both. Both are
   close to the line, and the camera model estimates joint centres rather than these surface landmarks.
 - **Not checked:** no independent ground truth (motion capture or a coach) for any angle or distance.
@@ -60,5 +60,5 @@ cited reference page. This checks the quotes, not whether our measurement is a f
 The AI explanation was read on several runs. Problems found and handled are listed (see `../AI_LOG.md`).
 
 ## Automated tests
-`npm test`: 20 tests on rep detection, verdicts, a changed rule, the quality gate, hidden and unreliable evidence and
+`npm test`: 21 tests on rep detection, verdicts, a changed rule, the quality gate, hidden and unreliable evidence and
 the check on AI output. They use synthetic poses, so they test the logic, not tracking accuracy.
