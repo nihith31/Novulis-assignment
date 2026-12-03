@@ -30,9 +30,22 @@ Rejected after about 17-20 s: "This does not look like a side view." No findings
 
 ![Rejection](evidence/unsuitable_rejected.png)
 
+## Difficult recording (11.7 s, camera angled from behind, rack in front, blue plate, 1 rep)
+First attempt, all wrong: skeleton upside down for 3.5 s; app rejected it as "feet cut off". After cropping, the bar
+circle sat on the torso and head yet gave two "does not meet" results, and a heel drift gave another although the
+shoe stays flat in the frames.
+
+Now: 1 rep; depth meets; the other 6 checks cannot assess; no bar path is drawn; the user is told why.
+- Skeleton inspected by eye on 8 frames: follows the lifter.
+- Depth not independently confirmed; the angled, raised view adds error that we have not measured.
+- Plate tracking **fails** on this clip, including after a manual click.
+- The limits used to reject a bad bar track come from only two clips.
+
+![Overlay on the difficult clip](evidence/difficult_angled_overlay.png)
+
 ## Manual fallback
 Clicking the plate centre on the first frame re-ran the analysis with the same counts and a correctly placed circle.
-It has only been tried where automatic detection already worked.
+It works where automatic detection already worked. On the difficult clip above it did not help.
 
 ![After click](evidence/manual_plate_click.png)
 
@@ -41,8 +54,8 @@ It has only been tried where automatic detection already worked.
 cited reference page. This checks the quotes, not whether our measurement is a faithful reading of each one.
 
 ## Final feedback
-The AI explanation was read on several runs. Three problems were found and handled (see `../AI_LOG.md`).
+The AI explanation was read on several runs. Problems found and handled are listed (see `../AI_LOG.md`).
 
 ## Automated tests
-`npm test`: 15 tests on rep detection, verdicts, a changed rule, the quality gate, hidden points and the check on
-AI output. They use synthetic poses, so they test the logic, not tracking accuracy.
+`npm test`: 20 tests on rep detection, verdicts, a changed rule, the quality gate, hidden and unreliable evidence and
+the check on AI output. They use synthetic poses, so they test the logic, not tracking accuracy.

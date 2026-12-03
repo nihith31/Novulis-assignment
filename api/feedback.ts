@@ -8,7 +8,7 @@ const NIM_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
 const RESULTS = ['meets', 'does_not_meet', 'cannot_assess'];
 const MAX_TURNS = 6;
 
-interface Row { rep: number; criterion: string; result: string; value: number | null; time: number; estimated?: boolean }
+interface Row { rep: number; criterion: string; result: string; value: number | null; time: number; estimated?: boolean; angled?: boolean }
 export interface Coaching { summary: string; priorities: { criterion: string; action: string }[] }
 
 const tool = (name: string, description: string, properties: object, required: string[]) =>
@@ -76,6 +76,7 @@ export async function coach(rows: Row[], env = process.env, root = process.cwd()
       let reply: unknown;
       if (call.function.name === 'get_results') reply = rows.map(r => r.result !== 'cannot_assess' ? r : { ...r,
         why: r.value === null ? 'The points needed were not tracked clearly enough.'
+          : r.angled ? 'The camera was not square to the lifter, which distorts this measurement.'
           : r.estimated ? 'A body point this depends on was hidden (for example behind the plate), so the number is only an estimate.'
           : 'It was measured, but fell between the pass and fail limits of this app, so it is too close to call. Not a camera or tracking failure.' });
       else if (call.function.name === 'get_criterion') {
@@ -108,7 +109,7 @@ export async function POST(request: Request): Promise<Response> {
     rows = body.findings.map(f => {
       if (!/^[a-z_]{1,40}$/.test(f.criterion) || !RESULTS.includes(f.result)) throw new Error();
       return { rep: Number(f.rep), criterion: f.criterion, result: f.result,
-        value: f.value === null ? null : Number(f.value), time: Number(f.time), estimated: f.estimated === true };
+        value: f.value === null ? null : Number(f.value), time: Number(f.time), estimated: f.estimated === true, angled: f.angled === true };
     });
   } catch {
     return Response.json({ error: 'Invalid request.' }, { status: 400 });

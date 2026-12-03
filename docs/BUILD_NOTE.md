@@ -27,7 +27,7 @@ Server: one Vercel function runs a tool-using agent that explains the findings.
 - Other squat styles are still judged against the low-bar standard in the reference.
 
 ## Time
-Time box started 3 December 2026, 16:11 IST. Reading the assignment, planning, and model and hosting research were
+Session 1, 3 December 2026: 16:11 to 16:54 IST (42 min), paused for a break. Reading the assignment, planning, and model and hosting research were
 done before that. **Actual total: ____ hours** (fill in at submission).
 
 ## Costs
@@ -37,7 +37,9 @@ done before that. **Actual total: ____ hours** (fill in at submission).
 - **Build:** AI coding assistant cost: ____ (fill in from your account).
 
 ## Known limitations
-- Tested on one suitable and one unsuitable clip. Behaviour on other videos is unknown.
+- Tested on one clean side view, one angled clip and one front view. Behaviour on other videos is unknown.
+- Plate tracking failed on a blue plate seen at an angle; bar checks are then "cannot assess".
+- On angled views, only depth is judged.
 - Depth uses joint centres, not the hip crease and top of kneecap.
 - The shoulder is often hidden by the plate, so back angle and hip drive frequently cannot be assessed.
 - Camera angle and perspective affect bar-over-midfoot and bar-path values.

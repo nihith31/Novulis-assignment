@@ -30,6 +30,31 @@ export function joint(f: Frame, side: Side, name: Joint): Landmark | null {
   return f.landmarks ? f.landmarks[IDX[side][name]] : null;
 }
 
+/**
+ * Throws away a whole bar track that is not credible, rather than judging from it. A bar resting on the back has a
+ * clear rim and moves with the shoulders. Limits were set from two clips (one good track, one wrong one).
+ */
+export const MIN_TRACK_CONFIDENCE = 0.7;
+export const MAX_BAR_SHOULDER_DRIFT = 0.45; // in torso lengths
+export function rejectBadBarTrack(frames: Frame[]): Frame[] {
+  const both = frames.filter(f => f.bar && f.landmarks);
+  if (!both.length) return frames;
+  const mid = (L: Landmark[], a: number, b: number) => ({ x: (L[a].x + L[b].x) / 2, y: (L[a].y + L[b].y) / 2 });
+  const torso = median(both.map(f => {
+    const s = mid(f.landmarks!, 11, 12), h = mid(f.landmarks!, 23, 24);
+    return Math.hypot(s.x - h.x, s.y - h.y);
+  }));
+  const spread = (v: number[]) => {
+    const s = [...v].sort((a, b) => a - b);
+    return s[Math.floor(0.95 * (s.length - 1))] - s[Math.floor(0.05 * (s.length - 1))];
+  };
+  const drift = Math.max(
+    spread(both.map(f => (f.bar!.x - mid(f.landmarks!, 11, 12).x) / torso)),
+    spread(both.map(f => (f.bar!.y - mid(f.landmarks!, 11, 12).y) / torso)));
+  const good = median(both.map(f => f.bar!.confidence)) >= MIN_TRACK_CONFIDENCE && drift <= MAX_BAR_SHOULDER_DRIFT;
+  return good ? frames : frames.map(f => ({ ...f, bar: null }));
+}
+
 /** Visibility given to points behind the plate: below SEEN (so "estimated"), above USABLE (so still drawn). */
 const HIDDEN = 0.45;
 
@@ -50,6 +75,7 @@ export function sideViewSpread(frames: Frame[]): number {
   }));
 }
 export const FRONT_VIEW = 0.35;
+export const SQUARE_VIEW = 0.2; // above this the camera is angled and distorts angles and distances
 export const NOT_SIDE_VIEW = 'This does not look like a side view. Place the camera level with your hips, directly to one side.';
 
 export function checkQuality(frames: Frame[], width: number, height: number): Quality {
@@ -61,7 +87,7 @@ export function checkQuality(frames: Frame[], width: number, height: number): Qu
   // Side view: left and right shoulders and hips nearly overlap. Front view: they are far apart.
   const spread = sideViewSpread(seen);
   if (spread > FRONT_VIEW) problems.push(NOT_SIDE_VIEW);
-  else if (spread > 0.2) warnings.push('The camera is not square to your side, so angles and distances are less reliable.');
+  else if (spread > SQUARE_VIEW) warnings.push('The camera is not square to your side. Checks that depend on angles or distances are marked "cannot assess".');
 
   const side = nearSide(frames);
   const feet = seen.filter(f => (['heel', 'toe', 'ankle'] as const).every(n => {
@@ -70,7 +96,7 @@ export function checkQuality(frames: Frame[], width: number, height: number): Qu
   }));
   if (feet.length < seen.length * 0.8) problems.push('Your feet are cut off or hidden. Keep the whole shoe in frame.');
   if (frames.filter(f => f.bar).length < frames.length * 0.6) {
-    warnings.push('The bar could not be tracked reliably, so bar checks may be marked "cannot assess". Try clicking the plate and re-running.');
+    warnings.push('The bar could not be tracked reliably, so no bar path is shown and bar checks are "cannot assess". Use "Click the plate" to try again.');
   }
   return { ok: !problems.length, problems, warnings };
 }
@@ -148,6 +174,9 @@ export function measureRep(frames: Frame[], side: Side, rep: Rep): Record<string
   };
   const atBottom = (s: Sample[]) => ({ v: median(s.map(x => x.v)), i: rep.bottom });
   const largest = (s: Sample[]) => s.reduce((a, b) => (b.v > a.v ? b : a));
+  // a running median, so a tracking glitch of a few frames cannot become the "largest" value
+  const smooth = (s: Sample[]) => s.map((x, k) => ({ ...x, v: median(s.slice(Math.max(0, k - 4), k + 5).map(y => y.v)) }));
+  const peak = (s: Sample[]) => largest(smooth(s));
   const mostOf = (n: number) => Math.ceil(n * 0.7);
 
   const backAngle = (p: Record<Joint, Point>) =>
@@ -167,20 +196,25 @@ export function measureRep(frames: Frame[], side: Side, rep: Rep): Record<string
   const startBack = median(backNow.map(s => s.v));
   const early = over(climb, ['shoulder', 'hip'], p => backAngle(p) - startBack);
 
-  const heelStart = median(over(range.slice(0, 5), ['heel'], p => p.heel.y).map(s => s.v));
+  // A real heel lift raises the heel in the picture AND relative to the toe. Taking the smaller of the two ignores
+  // both drift of the whole foot and jitter of the toe point alone.
+  const heelAboveToe = (p: Record<Joint, Point>) => p.toe.y - p.heel.y;
+  const first = over(range.slice(0, 5), ['heel', 'toe'], p => p.heel.y).map(s => s.v);
+  const heelStart = median(first);
+  const relStart = median(over(range.slice(0, 5), ['heel', 'toe'], heelAboveToe).map(s => s.v));
 
   return {
     femur_angle_deg: result(over(near, ['hip', 'knee'], p =>
       deg(Math.atan2(p.hip.y - p.knee.y, Math.abs(p.hip.x - p.knee.x)))), 3, atBottom, 'The hip or knee'),
     back_angle_deg: result(backNow, 3, atBottom, 'The shoulder or hip'),
     knee_past_toe: result(over(near, ['knee', 'toe'], p => (p.knee.x - p.toe.x) * facing / footLength), 3, atBottom, 'The knee or toe'),
-    bar_midfoot_max_offset: result(offsets, mostOf(range.length), largest, 'The bar or feet'),
+    bar_midfoot_max_offset: result(offsets, mostOf(range.length), peak, 'The bar or feet'),
     bar_horizontal_range: result(bar.map(b => ({ i: b.i, v: b.x, c: b.c })), mostOf(range.length), s => {
       const hi = largest(s), lo = s.reduce((a, b) => (b.v < a.v ? b : a));
       return { v: (hi.v - lo.v) / footLength, i: hi.i };
     }, 'The bar'),
-    early_back_angle_change_deg: result(early, mostOf(climb.length), largest, 'The shoulder or hip on the way up'),
-    heel_rise: result(Number.isNaN(heelStart) ? [] : over(range, ['heel'], p => (heelStart - p.heel.y) / footLength),
-      mostOf(range.length), largest, 'The heel'),
+    early_back_angle_change_deg: result(early, mostOf(climb.length), peak, 'The shoulder or hip on the way up'),
+    heel_rise: result(Number.isNaN(heelStart) ? [] : over(range, ['heel', 'toe'], p => Math.min(heelStart - p.heel.y, heelAboveToe(p) - relStart) / footLength),
+      mostOf(range.length), peak, 'The heel'),
   };
 }

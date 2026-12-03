@@ -1,5 +1,6 @@
 import criteriaYaml from '../skill/criteria.yaml?raw';
 import { checkQuality, findReps, FRONT_VIEW, measureRep, nearSide, NOT_SIDE_VIEW, sideViewSpread,
+  SQUARE_VIEW,
   type Rep, type Side } from './analysis';
 import { drawOverlay } from './overlay';
 import { extractMotion } from './pipeline';
@@ -70,7 +71,8 @@ async function analyse(file: File, barClick?: Point) {
 
     const skill = loadSkill(criteriaYaml);
     const times = frames.map(f => f.t);
-    const findings = reps.flatMap(r => judge(skill, r, measureRep(frames, side, r), times));
+    const angled = sideViewSpread(frames) > SQUARE_VIEW;
+    const findings = reps.flatMap(r => judge(skill, r, measureRep(frames, side, r), times, angled));
     state = { frames, side, reps };
 
     video.src = url;
@@ -150,7 +152,8 @@ async function explain(findings: Finding[], id: number) {
   try {
     const res = await fetch('/api/feedback', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ findings: findings.map(({ rep, criterion, result, value, time, estimated }) => ({ rep, criterion, result, value, time, estimated })) }),
+      body: JSON.stringify({ findings: findings.map(({ rep, criterion, result, value, time, estimated, angled }) =>
+        ({ rep, criterion, result, value, time, estimated, angled })) }),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
@@ -200,6 +203,6 @@ overlay.onclick = e => {
   const box = overlay.getBoundingClientRect();
   const point = { x: (e.clientX - box.left) / box.width * overlay.width, y: (e.clientY - box.top) / box.height * overlay.height };
   overlay.classList.remove('picking');
-  $('pickbar').textContent = 'Bar circle wrong? Click it';
+  $('pickbar').textContent = 'Bar missing or wrong? Click the plate';
   if (current) void analyse(current, point);
 };

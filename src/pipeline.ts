@@ -1,5 +1,5 @@
 import type { PoseLandmarker } from '@mediapipe/tasks-vision';
-import { markOccluded } from './analysis';
+import { markOccluded, rejectBadBarTrack } from './analysis';
 import { findPlate, followPlate, toGray, WORK_WIDTH, type Circle } from './bar';
 import { trackVideo } from './pose';
 import type { Frame, Point } from './types';
@@ -39,5 +39,5 @@ export async function extractMotion(
     bars.push(found && { x: found.x / scale, y: found.y / scale, r: found.r / scale, confidence: found.confidence });
     onProgress(i + 1, total, frame);
   });
-  return markOccluded(frames.map((f, i) => ({ ...f, bar: bars[i] })));
+  return markOccluded(rejectBadBarTrack(frames.map((f, i) => ({ ...f, bar: bars[i] }))));
 }

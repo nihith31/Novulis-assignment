@@ -18,3 +18,12 @@ pass/fail from estimated points. Covered by a test.
 On the hosted site the coach advised "Film from an angle where the shoulder stays visible", although SKILL.md rule 9
 already forbade camera advice. Fix: the server now rejects such replies and asks the model to retry. Tested.
 Lesson: instructions in a prompt are requests; checks in code are guarantees (for the patterns they cover).
+
+## Mistake caught 4: confident failures from a bar tracker that was on the lifter's head
+A second video (angled camera, rack in front, blue plate) exposed three faults that the first clip hid:
+- The pose model saw the lifter upside down for 3.5 s, with high reported confidence. The app blamed "feet cut off".
+- The bar tracker followed the torso and head, yet produced two "does not meet" results.
+- A two-frame skeleton glitch produced "does not meet" for heels lifting.
+Fixes: automatic crop plus an upright check; discard bar tracks with weak rims or that do not move with the
+shoulders; running median on peak values; no angle or distance verdicts from an angled camera.
+Caught by looking at the overlay, not at the pass/fail output, which looked plausible.

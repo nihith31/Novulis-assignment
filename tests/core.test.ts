@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { checkQuality, findReps, markOccluded, measureRep, nearSide } from '../src/analysis';
+import { checkQuality, findReps, markOccluded, measureRep, nearSide, rejectBadBarTrack } from '../src/analysis';
 import { judge, loadSkill } from '../src/rules';
 import type { Frame, Landmark } from '../src/types';
 
@@ -58,6 +58,36 @@ describe('occlusion', () => {
     const covered = squat(1).map(f => ({ ...f, bar: { x: f.landmarks![11].x, y: f.landmarks![11].y, r: 60, confidence: 0.9 } }));
     expect(verdict(run(markOccluded(covered)).findings, 'back_angle')).toBe('cannot_assess');
     expect(verdict(run(markOccluded(covered)).findings, 'depth')).toBe('meets');
+  });
+});
+
+describe('unreliable evidence', () => {
+  it('drops a bar track that does not move with the shoulders', () => {
+    const stuck = squat(1).map(f => ({ ...f, bar: { x: 480, y: 200, r: 60, confidence: 0.9 } }));
+    expect(rejectBadBarTrack(stuck).every(f => f.bar === null)).toBe(true);
+  });
+  it('drops a bar track with a weak rim', () => {
+    const weak = squat(1).map(f => ({ ...f, bar: { ...f.bar!, confidence: 0.55 } }));
+    expect(rejectBadBarTrack(weak).every(f => f.bar === null)).toBe(true);
+  });
+  it('does not fail heels because of a two-frame glitch', () => {
+    const frames = squat(1);
+    for (const i of [60, 61]) frames[i].landmarks![29] = { ...frames[i].landmarks![29], y: 850 };
+    expect(verdict(run(frames).findings, 'feet_flat')).toBe('meets');
+  });
+  it('still detects a sustained heel lift, and ignores the whole foot drifting', () => {
+    const move = (points: number[]) => squat(1).map((f, i) => {
+      if (i > 35 && i < 70) for (const k of points) f.landmarks![k] = { ...f.landmarks![k], y: f.landmarks![k].y - 40 };
+      return f;
+    });
+    expect(verdict(run(move([29])).findings, 'feet_flat')).toBe('does_not_meet');
+    expect(verdict(run(move([29, 31])).findings, 'feet_flat')).toBe('meets');
+  });
+  it('gives no angle verdict from a camera that is not square', () => {
+    const frames = squat(1), side = nearSide(frames), rep = findReps(frames, side)[0];
+    const f = judge(skill, rep, measureRep(frames, side, rep), frames.map(x => x.t), true);
+    expect(verdict(f, 'back_angle')).toBe('cannot_assess');
+    expect(verdict(f, 'depth')).toBe('meets');
   });
 });
 

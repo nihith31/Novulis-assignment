@@ -35,6 +35,7 @@ criteria:
     unit: "x foot length"
     measures: Largest horizontal distance between plate centre and midfoot during the rep.
     limits: { meets: { max: 0.2 }, fails: { max: 0.45 } }
+    needs_square_view: true
     limits_basis: engineering_assumption
     caveat: Camera angle shifts the plate relative to the feet. The reference says lighter bars may sit forward of midfoot (page 8).
     feedback_meets: The bar stayed close to your balance point.
@@ -50,6 +51,7 @@ criteria:
     unit: "x foot length"
     measures: Total forward-back travel of the plate centre during the rep.
     limits: { meets: { max: 0.25 }, fails: { max: 0.5 } }
+    needs_square_view: true
     limits_basis: engineering_assumption
     caveat: A moving or tilted camera adds apparent horizontal travel.
     feedback_meets: Your bar path was close to vertical.
@@ -65,6 +67,7 @@ criteria:
     unit: "deg from floor"
     measures: Angle of the hip-to-shoulder line to the floor at the bottom.
     limits: { meets: { min: 35, max: 55 }, fails: { min: 25, max: 65 } }
+    needs_square_view: true
     limits_basis: engineering_assumption
     caveat: The reference says "about 45" for the bottom position; the right angle depends on bar position. The shoulder is often hidden by the plate.
     feedback_meets: Your back angle was near the reference position.
@@ -80,6 +83,7 @@ criteria:
     unit: "x foot length"
     measures: How far the knee is ahead of the toe tip at the bottom (negative = behind).
     limits: { meets: { min: -0.05, max: 0.35 }, fails: { min: -0.25, max: 0.6 } }
+    needs_square_view: true
     limits_basis: engineering_assumption
     caveat: Joint centre and shoe tip are estimates, and "a little" is not defined in the reference.
     feedback_meets: Knee position matched the reference.
@@ -95,6 +99,7 @@ criteria:
     unit: "deg"
     measures: How much the back became more upright in the first third of the ascent.
     limits: { meets: { max: 5 }, fails: { max: 15 } }
+    needs_square_view: true
     limits_basis: engineering_assumption
     caveat: Muscle effort cannot be seen. This only checks whether the torso rose faster than the hips.
     feedback_meets: Your hips led the way out of the bottom.
@@ -108,8 +113,9 @@ criteria:
     view: partly
     metric: heel_rise
     unit: "x foot length"
-    measures: Highest heel movement upward during the rep.
+    measures: Largest sustained heel lift (rise in the picture and relative to the toe) during the rep.
     limits: { meets: { max: 0.12 }, fails: { max: 0.25 } }
+    needs_square_view: true
     limits_basis: engineering_assumption
     caveat: Small heel lifts are below what this tracking can detect.
     feedback_meets: No heel lift was detected.

@@ -33,7 +33,8 @@ Edit `skill/criteria.yaml` (limits, quote, page, feedback) and redeploy, or let 
 Limits marked `engineering_assumption` are this app's tolerances: the reference gives none.
 
 ## Known limitations
-- Tested on one side-view clip (2 reps) and one front-view clip. Accuracy on other videos is unknown.
+- Tested on a clean side view (2 reps), an angled clip and a front view. Accuracy on other videos is unknown.
+- Plate tracking can fail (seen with a blue plate at an angle); bar checks then read "cannot assess".
 - Depth uses joint centres, not the hip crease or top of kneecap.
 - The bar tracker expects a visible round plate on the camera side.
 - One person; fixed camera.
