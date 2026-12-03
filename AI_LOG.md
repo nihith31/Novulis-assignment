@@ -13,3 +13,8 @@ The first screenshot of the overlay showed the shoulder behind the near plate dr
 visibility 1.0 for it, so back angle and hip drive were being judged from a guessed point.
 Fix: any landmark inside the tracked plate circle is marked estimated (`markOccluded`), and the rule engine gives no
 pass/fail from estimated points. Covered by a test.
+
+## Mistake caught 3: the written rule was not enough
+On the hosted site the coach advised "Film from an angle where the shoulder stays visible", although SKILL.md rule 9
+already forbade camera advice. Fix: the server now rejects such replies and asks the model to retry. Tested.
+Lesson: instructions in a prompt are requests; checks in code are guarantees (for the patterns they cover).

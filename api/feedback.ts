@@ -32,6 +32,9 @@ export function validate(out: any, rows: Row[], evidence: string): string | null
   for (const p of out.priorities) {
     if (!ids.has(p?.criterion) || typeof p.action !== 'string') return `unknown criterion "${p?.criterion}"`;
   }
+  const filming = [out.summary, ...out.priorities.map((p: any) => p.action)].join(' ')
+    .match(/\b(re-?film|film|filming|re-?record|record|recording|camera)\b/i);
+  if (filming) return `do not give filming or camera advice ("${filming[0]}"); point to the highlighted frame instead`;
   const reps = new Set(rows.map(r => r.rep)).size;
   const allowed = new Set([...(evidence.match(/\d+(\.\d+)?/g) ?? []), '1', '2', '3', String(reps), String(rows.length)]);
   const text = [out.summary, ...out.priorities.map((p: any) => p.action)].join(' ');
