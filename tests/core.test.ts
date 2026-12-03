@@ -67,8 +67,13 @@ describe('unreliable evidence', () => {
     expect(rejectBadBarTrack(stuck).every(f => f.bar === null)).toBe(true);
   });
   it('drops a bar track with a weak rim', () => {
-    const weak = squat(1).map(f => ({ ...f, bar: { ...f.bar!, confidence: 0.55 } }));
+    const weak = squat(1).map(f => ({ ...f, bar: { ...f.bar!, confidence: 0.45 } }));
     expect(rejectBadBarTrack(weak).every(f => f.bar === null)).toBe(true);
+  });
+  it('keeps a weak but plausible bar track for display only', () => {
+    const weak = rejectBadBarTrack(squat(1).map(f => ({ ...f, bar: { ...f.bar!, confidence: 0.6 } })));
+    expect(weak.every(f => f.bar)).toBe(true);
+    expect(verdict(run(weak).findings, 'vertical_bar_path')).toBe('cannot_assess');
   });
   it('does not fail heels because of a two-frame glitch', () => {
     const frames = squat(1);

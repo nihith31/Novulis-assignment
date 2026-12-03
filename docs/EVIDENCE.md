@@ -35,17 +35,20 @@ First attempt, all wrong: skeleton upside down for 3.5 s; app rejected it as "fe
 circle sat on the torso and head yet gave two "does not meet" results, and a heel drift gave another although the
 shoe stays flat in the frames.
 
-Now: 1 rep; depth meets; the other 6 checks cannot assess; no bar path is drawn; the user is told why.
+Now: 1 rep; depth meets; the other 6 checks cannot assess; the user is told why. After the tracker was changed to use
+colour, a bar path is drawn **dashed (estimated)**: it follows the blue plate, has gaps near the deepest point, and the
+circle sits slightly inside the true rim. Rim confidence is 0.56 against 0.83 on the common sample.
 - Skeleton inspected by eye on 8 frames: follows the lifter.
 - Depth not independently confirmed; the angled, raised view adds error that we have not measured.
-- Plate tracking **fails** on this clip, including after a manual click.
-- The limits used to reject a bad bar track come from only two clips.
+- Plate position inspected by eye on 8 frames only. No bar verdict is given from it.
+- The confidence limits (0.52 discard, 0.7 trusted) and the shoulder-drift limit were chosen using these two clips, so
+  they are not independently validated.
 
 ![Overlay on the difficult clip](evidence/difficult_angled_overlay.png)
 
 ## Manual fallback
 Clicking the plate centre on the first frame re-ran the analysis with the same counts and a correctly placed circle.
-It works where automatic detection already worked. On the difficult clip above it did not help.
+It has only been shown to work where automatic detection already worked.
 
 ![After click](evidence/manual_plate_click.png)
 

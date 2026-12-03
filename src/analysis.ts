@@ -34,7 +34,8 @@ export function joint(f: Frame, side: Side, name: Joint): Landmark | null {
  * Throws away a whole bar track that is not credible, rather than judging from it. A bar resting on the back has a
  * clear rim and moves with the shoulders. Limits were set from two clips (one good track, one wrong one).
  */
-export const MIN_TRACK_CONFIDENCE = 0.7;
+export const MIN_TRACK_CONFIDENCE = 0.52; // below: discard the track
+export const SOLID_BAR = 0.7;             // below: show the path as estimated and give no bar verdicts
 export const MAX_BAR_SHOULDER_DRIFT = 0.45; // in torso lengths
 export function rejectBadBarTrack(frames: Frame[]): Frame[] {
   const both = frames.filter(f => f.bar && f.landmarks);
@@ -53,6 +54,11 @@ export function rejectBadBarTrack(frames: Frame[]): Frame[] {
     spread(both.map(f => (f.bar!.y - mid(f.landmarks!, 11, 12).y) / torso)));
   const good = median(both.map(f => f.bar!.confidence)) >= MIN_TRACK_CONFIDENCE && drift <= MAX_BAR_SHOULDER_DRIFT;
   return good ? frames : frames.map(f => ({ ...f, bar: null }));
+}
+
+export function estimatedBar(frames: Frame[]): boolean {
+  const c = frames.flatMap(f => f.bar ? [f.bar.confidence] : []);
+  return c.length > 0 && median(c) < SOLID_BAR;
 }
 
 /** Visibility given to points behind the plate: below SEEN (so "estimated"), above USABLE (so still drawn). */
@@ -164,13 +170,14 @@ export function measureRep(frames: Frame[], side: Side, rep: Rep): Record<string
     });
 
   type Sample = { i: number; v: number; c: number };
-  const result = (samples: Sample[], needed: number, pick: (s: Sample[]) => { v: number; i: number }, what: string): Measurement => {
+  const result = (samples: Sample[], needed: number, pick: (s: Sample[]) => { v: number; i: number }, what: string,
+                  fromBar = false): Measurement => {
     if (samples.length < needed || !samples.length) {
       return { value: null, frame: rep.bottom, confidence: 0, estimated: true, note: `${what} was not visible clearly enough.` };
     }
     const { v, i } = pick(samples);
     const confidence = median(samples.map(s => s.c));
-    return { value: Math.round(v * 100) / 100, frame: i, confidence: Math.round(confidence * 100) / 100, estimated: confidence < SEEN };
+    return { value: Math.round(v * 100) / 100, frame: i, confidence: Math.round(confidence * 100) / 100, estimated: confidence < (fromBar ? SOLID_BAR : SEEN) };
   };
   const atBottom = (s: Sample[]) => ({ v: median(s.map(x => x.v)), i: rep.bottom });
   const largest = (s: Sample[]) => s.reduce((a, b) => (b.v > a.v ? b : a));
@@ -208,11 +215,11 @@ export function measureRep(frames: Frame[], side: Side, rep: Rep): Record<string
       deg(Math.atan2(p.hip.y - p.knee.y, Math.abs(p.hip.x - p.knee.x)))), 3, atBottom, 'The hip or knee'),
     back_angle_deg: result(backNow, 3, atBottom, 'The shoulder or hip'),
     knee_past_toe: result(over(near, ['knee', 'toe'], p => (p.knee.x - p.toe.x) * facing / footLength), 3, atBottom, 'The knee or toe'),
-    bar_midfoot_max_offset: result(offsets, mostOf(range.length), peak, 'The bar or feet'),
+    bar_midfoot_max_offset: result(offsets, mostOf(range.length), peak, 'The bar or feet', true),
     bar_horizontal_range: result(bar.map(b => ({ i: b.i, v: b.x, c: b.c })), mostOf(range.length), s => {
       const hi = largest(s), lo = s.reduce((a, b) => (b.v < a.v ? b : a));
       return { v: (hi.v - lo.v) / footLength, i: hi.i };
-    }, 'The bar'),
+    }, 'The bar', true),
     early_back_angle_change_deg: result(early, mostOf(climb.length), peak, 'The shoulder or hip on the way up'),
     heel_rise: result(Number.isNaN(heelStart) ? [] : over(range, ['heel', 'toe'], p => Math.min(heelStart - p.heel.y, heelAboveToe(p) - relStart) / footLength),
       mostOf(range.length), peak, 'The heel'),

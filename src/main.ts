@@ -1,5 +1,5 @@
 import criteriaYaml from '../skill/criteria.yaml?raw';
-import { checkQuality, findReps, FRONT_VIEW, measureRep, nearSide, NOT_SIDE_VIEW, sideViewSpread,
+import { checkQuality, estimatedBar, findReps, FRONT_VIEW, measureRep, nearSide, NOT_SIDE_VIEW, sideViewSpread,
   SQUARE_VIEW,
   type Rep, type Side } from './analysis';
 import { drawOverlay } from './overlay';
@@ -82,6 +82,9 @@ async function analyse(file: File, barClick?: Point) {
       video.playbackRate = Number($<HTMLSelectElement>('speed').value);
       video.currentTime = frames[reps[0].bottom].t;
     };
+    if (estimatedBar(frames)) {
+      quality.warnings.push('The bar path is an estimate (drawn dashed): the plate outline was hard to follow, so bar checks are "cannot assess".');
+    }
     $('warnings').replaceChildren(...quality.warnings.map(w => el('p', w, 'cannot_assess')));
     renderSummary(findings, reps.length);
     renderReps(reps, frames);

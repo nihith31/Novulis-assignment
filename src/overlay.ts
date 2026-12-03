@@ -1,4 +1,4 @@
-import { IDX, SEEN, USABLE, type Rep, type Side } from './analysis';
+import { estimatedBar, IDX, SEEN, USABLE, type Rep, type Side } from './analysis';
 import { SAMPLE_FPS } from './pose';
 import type { Frame } from './types';
 
@@ -13,7 +13,9 @@ export function drawOverlay(canvas: HTMLCanvasElement, frames: Frame[], side: Si
   const rep = reps.find(r => i >= r.start && i <= r.end);
 
   // bar path: the current rep, or everything so far between reps
-  g.strokeStyle = '#ffea00'; g.lineWidth = 1.5 * u; g.beginPath();
+  g.strokeStyle = '#ffea00'; g.lineWidth = 1.5 * u;
+  g.setLineDash(estimatedBar(frames) ? [5 * u, 4 * u] : []); // a weak track is drawn dashed
+  g.beginPath();
   let pen = false;
   for (let k = rep ? rep.start : 0; k <= i; k++) {
     const b = frames[k].bar;
@@ -26,6 +28,7 @@ export function drawOverlay(canvas: HTMLCanvasElement, frames: Frame[], side: Si
     g.beginPath(); g.arc(f.bar.x, f.bar.y, f.bar.r, 0, Math.PI * 2); g.stroke();
     g.fillStyle = '#ffea00'; g.beginPath(); g.arc(f.bar.x, f.bar.y, 3 * u, 0, Math.PI * 2); g.fill();
   }
+  g.setLineDash([]);
 
   const L = f.landmarks;
   if (L) {
